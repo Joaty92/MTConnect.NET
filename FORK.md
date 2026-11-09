@@ -4,6 +4,8 @@ This is a personal fork of [TrakHound/MTConnect.NET](https://github.com/TrakHoun
 
 Everything fork-specific is mapped on this page. Everything else is upstream — start at the main [README](README.md), or browse the full documentation site: `cd docs && npm ci && npm run dev` → <http://localhost:5173> (VitePress, with sidebar and search).
 
+What changed in each agent image, and which commit it was built from: [FORK-CHANGELOG.md](FORK-CHANGELOG.md).
+
 ## How the pieces fit
 
 ```

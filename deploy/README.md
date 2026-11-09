@@ -28,6 +28,12 @@ Now the actual steps.
 
 You only do this **once per version**. Do it again when the source code changes and you want to ship an update.
 
+**First, record the version.**
+1. In [FORK-CHANGELOG.md](../FORK-CHANGELOG.md), turn **Unreleased** into a section for the new version, with the date and the last code commit it contains.
+2. Commit that, then build from that commit.
+
+The image then matches the recorded commit, apart from the changelog itself, so every image you ship can be traced to its source.
+
 **Prerequisite:** you have this repo cloned somewhere, and a "site config folder" alongside it (see [Phase 2](#phase-2--prepare-the-site-folder-still-on-your-dev-machine)) — a folder containing a `docker-compose.yml` with `build: context: <path-to-this-repo>` and `dockerfile: Dockerfile`. If you don't have one yet, use [`deploy/starter-kit/`](starter-kit/) as the template.
 
 Give that dev-machine compose file an `image:` key alongside its `build:` block, naming the version it produces:
