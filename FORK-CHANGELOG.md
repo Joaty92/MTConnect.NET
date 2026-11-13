@@ -13,15 +13,34 @@ Changes in this fork, by agent image version, newest first. For what the fork ad
 
 ## Unreleased
 
+Nothing yet.
+
+## 1.4.3 (13 Nov 2026)
+
+Built from `eda29f34` on `update/upstream-2026-11`: 1.4.2 plus the renamed availability topic.
+1.4.2 was never deployed. Reports `7.2.0-prerelease`.
+
 ### Changed
 - **The agent's availability topic is now `{TopicPrefix}/Agent/{AgentUuid}/Availability`**, renamed
   from `.../Available`. It carries AVAILABLE / UNAVAILABLE, the values of MTConnect's AVAILABILITY
   item, and the old name read like a value. `AvailabilityTopic.AvailableSegment` is now
   `AvailabilitySegment`. Subscribers to `.../Available` must move to `.../Availability`.
 
+### Tests
+- MqttRelay suite (73) passes, with the topic tests pinned to `.../Availability`.
+- Bench (an arm64 build of the same code), watching `<prefix>/Agent/<agentUuid>/Availability`:
+  - `docker stop`: UNAVAILABLE 0.1 s later, exit code 0;
+  - start: AVAILABLE 0.8 s after the container starts;
+  - `docker kill` (no clean stop): the broker's Last Will, UNAVAILABLE, at once.
+
+### Upgrade notes
+- Anything subscribed to `<prefix>/Agent/<agentUuid>/Available` must move to `.../Availability`.
+- Coming from 1.4.0 or 1.4.1: 1.4.2's notes apply too (`stop_grace_period: 30s`; UNAVAILABLE for
+  every item on each stop; the non-root user from 1.4.1).
+
 ## 1.4.2 (13 Nov 2026)
 
-Built from `8416a157` on `update/upstream-2026-11`: 1.4.1 plus a clean stop, and AVAILABLE
+Never deployed: superseded by 1.4.3 the same day. Built from `8416a157` on `update/upstream-2026-11`: 1.4.1 plus a clean stop, and AVAILABLE
 on connect in Entity mode. Reports `7.2.0-prerelease`.
 
 ### Fixed
