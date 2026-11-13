@@ -429,6 +429,13 @@ namespace MTConnect
                             await PublishDevices();
                             await PublishCurrentObservations();
                             await PublishAssets();
+
+                            // Say the agent is AVAILABLE again. Only the Document server's probe
+                            // handler did this, so in Entity mode the retained Available topic
+                            // held the UNAVAILABLE from the last disconnect (Last Will or clean
+                            // stop) for as long as the agent then ran. Sent after the backlog, so
+                            // AVAILABLE means everything missed while away has been relayed.
+                            await PublishAgentAvailability(true);
                         }
 
                         await WaitForDisconnect(_mqttClient, _stop.Token);

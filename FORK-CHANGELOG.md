@@ -13,7 +13,13 @@ Changes in this fork, by agent image version, newest first. For what the fork ad
 
 ## Unreleased
 
-Nothing yet.
+### Fixed
+- **MQTT relay, Entity mode: says AVAILABLE again on connect.**
+  - **Before:** only the Document server's probe handler published the agent's AVAILABLE. So in
+    Entity mode the retained `<prefix>/Agent/<agentUuid>/Available` held the UNAVAILABLE from the
+    last disconnect (Last Will or clean stop) for as long as the agent then ran.
+  - **Now:** after connecting, and after relaying the backlog, devices, current values and assets,
+    it publishes AVAILABLE (retained).
 
 ## 1.4.2 (13 Nov 2026)
 
