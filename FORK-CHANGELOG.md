@@ -13,7 +13,36 @@ Changes in this fork, by agent image version, newest first. For what the fork ad
 
 ## Unreleased
 
-Nothing yet.
+### Fixed
+- **Stopping the agent now marks everything UNAVAILABLE and gets that out.** This applies to every
+  stop: `docker stop` (the image's program calls `StopAgent()` on SIGTERM, since e508f808), Ctrl+C
+  and a configuration reload.
+  - **Before:** `StopAgent()` disposed the agent before stopping any module. So an adapter that
+    disconnected as it stopped could no longer mark its device UNAVAILABLE, and no relay ever sent
+    anything about the stop.
+  - **Now:**
+    1. input modules (adapters) stop first;
+    2. every DataItem of every Device (CONDITIONs too) is marked UNAVAILABLE, as an SHDR adapter
+       does when its connection drops;
+    3. then the output modules stop (relays, servers, brokers), so they still pass that on;
+    4. only then is the agent disposed.
+  - New: `MTConnectAgentModules.StopInputs()` and `MTConnectAgentModules.IsOutputModule()`, by
+    `ConfigurationTypeId`: http-server, mqtt-broker, mqtt-relay, sparkplug-relay and web-ui are
+    outputs.
+- **MQTT relay stop:**
+  - **Before:** `OnStop` cancelled first, which also stopped the publish queue, so anything still
+    queued was dropped.
+  - **Now:** it sends what the queue holds first, including the batch in flight (up to 5 s, while
+    connected), then publishes the agent's UNAVAILABLE and disconnects as before.
+
+### Tests
+- `ModuleStopOrderTests` (Common): which module types count as outputs. Common (4,306) and
+  MqttRelay (73) suites pass; the agent also compiles for net48.
+
+### Upgrade notes
+- Give the container time to stop cleanly: `stop_grace_period: 30s` in its compose service.
+  Docker's default is 10 s, and the relay can take up to 5 s to send and 5 s to disconnect.
+- Expect UNAVAILABLE for every item each time an agent is stopped or restarted.
 
 ## 1.4.1 (9 Nov 2026)
 

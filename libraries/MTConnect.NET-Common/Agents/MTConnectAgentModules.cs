@@ -145,20 +145,67 @@ namespace MTConnect.Agents
         }
 
         /// <summary>
-        /// Invoke <see cref="IMTConnectAgentModule.Stop"/> on every loaded module and clear the module cache.
+        /// Configuration type ids of the modules that pass data OUT of the Agent (relays, servers,
+        /// brokers). They are stopped after every other module, so what an input module reports as it
+        /// stops (an SHDR adapter marks its Device UNAVAILABLE) still reaches them.
+        /// </summary>
+        private static readonly HashSet<string> _outputModuleTypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "http-server", "mqtt-broker", "mqtt-relay", "sparkplug-relay", "web-ui"
+        };
+
+        /// <summary>
+        /// Returns <c>true</c> for a module that passes data out of the Agent (relay, server or broker),
+        /// judged by its <c>ConfigurationTypeId</c>. Everything else, including a module of unknown type,
+        /// counts as an input and is stopped first.
+        /// </summary>
+        /// <param name="module">The module to classify.</param>
+        public static bool IsOutputModule(IMTConnectAgentModule module)
+        {
+            var configurationTypeId = module != null ? GetConfigurationTypeId(module.GetType()) : null;
+            return configurationTypeId != null && _outputModuleTypes.Contains(configurationTypeId);
+        }
+
+        /// <summary>
+        /// Invoke <see cref="IMTConnectAgentModule.Stop"/> on every loaded input module (adapters and
+        /// anything else that is not a relay, server or broker) and remove them from the module cache.
+        /// The output modules keep running, so they still pass on what the inputs report as they stop.
+        /// </summary>
+        public void StopInputs()
+        {
+            StopWhere(module => !IsOutputModule(module));
+        }
+
+        /// <summary>
+        /// Invoke <see cref="IMTConnectAgentModule.Stop"/> on every loaded module, input modules first and
+        /// output modules (relays, servers, brokers) last, and clear the module cache.
         /// </summary>
         public void Stop()
         {
-            Dictionary<string, IMTConnectAgentModule> modules;
-            lock (_lock) modules = _modules;
-            if (!modules.IsNullOrEmpty())
-            {
-                foreach (var module in modules)
-                {
-                    module.Value.Stop();
-                }
+            StopWhere(module => !IsOutputModule(module));
+            StopWhere(module => true);
+        }
 
-                lock (_lock) _modules.Clear();
+        private static void StopWhere(Func<IMTConnectAgentModule, bool> predicate)
+        {
+            var selected = new List<IMTConnectAgentModule>();
+            lock (_lock)
+            {
+                var keys = new List<string>();
+                foreach (var module in _modules)
+                {
+                    if (predicate(module.Value))
+                    {
+                        keys.Add(module.Key);
+                        selected.Add(module.Value);
+                    }
+                }
+                foreach (var key in keys) _modules.Remove(key);
+            }
+
+            foreach (var module in selected)
+            {
+                module.Stop();
             }
         }
 

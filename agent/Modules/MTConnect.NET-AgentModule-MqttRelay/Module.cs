@@ -72,6 +72,10 @@ namespace MTConnect
         private int _handlerActiveCount = 0;
         private static readonly TimeSpan HandlerDrainTimeout = TimeSpan.FromMilliseconds(500);
         private static readonly TimeSpan HandlerDrainPollInterval = TimeSpan.FromMilliseconds(10);
+        // How long OnStop waits, while connected, for the publish queue to
+        // send what it holds before cancelling it (the agent marks every
+        // item UNAVAILABLE just before relays stop: a few thousand messages).
+        private static readonly TimeSpan PublishDrainTimeout = TimeSpan.FromSeconds(5);
         private const string DirectoryBuffer = "buffer";
 
         // Entity-mode publishing: observation events only enqueue; a single consumer publishes
@@ -176,8 +180,9 @@ namespace MTConnect
 
         /// <summary>
         /// Module lifecycle hook: stops the document- / entity-shaped
-        /// MQTT servers, cancels the relay worker, drains in-flight
-        /// observation handlers (up to
+        /// MQTT servers, sends what the publish queue still holds (up to
+        /// <see cref="PublishDrainTimeout"/>, while connected), cancels
+        /// the relay worker, drains in-flight observation handlers (up to
         /// <see cref="HandlerDrainTimeout"/>), and flushes any pending
         /// last-sent-sequence to disk so a restart resumes from the
         /// correct point.
@@ -191,6 +196,23 @@ namespace MTConnect
             MqttRelayLifecycle.StopServers(
                 documentStop: _documentServer != null ? (Action)(() => _documentServer.Stop()) : null,
                 entityStop: null);
+
+            // Send what is queued BEFORE cancelling: the cancel also stops
+            // the publish queue, so anything left in it (such as the
+            // UNAVAILABLE the agent reports for every item as it stops) was
+            // never sent. Wait for the queue to empty, then for the batch in
+            // flight: the queue holds Gate while it publishes one. Bounded,
+            // so a broker that has gone cannot hold up shutdown.
+            var queueDeadline = DateTime.UtcNow + PublishDrainTimeout;
+            while (_mqttClient.IsConnected && _publishQueue.Count > 0 && DateTime.UtcNow < queueDeadline)
+            {
+                System.Threading.Thread.Sleep(HandlerDrainPollInterval);
+            }
+            var queueRemaining = queueDeadline - DateTime.UtcNow;
+            if (_mqttClient.IsConnected && queueRemaining > TimeSpan.Zero && _publishQueue.Gate.Wait(queueRemaining))
+            {
+                _publishQueue.Gate.Release();
+            }
 
             // Cancel first so observation event handlers see the
             // cancellation signal and the Worker exits its

@@ -7,6 +7,7 @@ using MTConnect.Buffers;
 using MTConnect.Configurations;
 using MTConnect.Devices;
 using MTConnect.Devices.DataItems;
+using MTConnect.Input;
 using MTConnect.Logging;
 using MTConnect.Observations;
 using NLog;
@@ -658,15 +659,30 @@ namespace MTConnect.Applications
         }
 
         /// <summary>
-        /// Stops every running component (device watchers, modules,
+        /// Stops every running component (modules, device watchers,
         /// processors, configuration watcher, metrics timer) and
         /// disposes the agent broker. Idempotent if the agent never
         /// started.
         /// </summary>
+        /// <remarks>
+        /// The modules are stopped first, while the agent still runs:
+        /// input modules (adapters) first, then every Device is marked
+        /// UNAVAILABLE, then the output modules (relays, servers). So a
+        /// relay passes on that nothing is known any more before it
+        /// disconnects. (The agent used to be disposed before any module
+        /// was stopped, so nothing about the stop reached a relay.)
+        /// </remarks>
         public void StopAgent()
         {
             if (_started)
             {
+                if (_modules != null)
+                {
+                    _modules.StopInputs();
+                    SetDevicesUnavailable();
+                    _modules.Stop();
+                }
+
                 // Stop Device Configuration FileWatchers
                 if (!_deviceConfigurationWatchers.IsNullOrEmpty())
                 {
@@ -683,10 +699,41 @@ namespace MTConnect.Applications
 
                 OnStopAgent();
 
-                if (_modules != null) _modules.Stop();
                 if (_processors != null) _processors.Dispose();
 
                 _started = false;
+            }
+        }
+
+        /// <summary>
+        /// Marks every DataItem of every Device UNAVAILABLE (CONDITIONs
+        /// too), as an SHDR adapter does when its connection drops: once
+        /// the agent has stopped, nothing it last reported holds.
+        /// </summary>
+        private void SetDevicesUnavailable()
+        {
+            if (_mtconnectAgent == null) return;
+
+            var devices = _mtconnectAgent.GetDevices();
+            if (devices.IsNullOrEmpty()) return;
+
+            var timestamp = UnixDateTime.Now;
+            foreach (var device in devices)
+            {
+                var dataItems = device?.GetDataItems();
+                if (dataItems.IsNullOrEmpty()) continue;
+
+                foreach (var dataItem in dataItems)
+                {
+                    if (dataItem.Category == DataItemCategory.CONDITION)
+                    {
+                        _mtconnectAgent.AddObservation(device.Uuid, new ConditionFaultStateObservationInput(dataItem.Id, ConditionLevel.UNAVAILABLE, timestamp));
+                    }
+                    else
+                    {
+                        _mtconnectAgent.AddObservation(device.Uuid, new ObservationInput(dataItem.Id, Observation.Unavailable, timestamp));
+                    }
+                }
             }
         }
 
