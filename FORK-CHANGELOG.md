@@ -13,18 +13,12 @@ Changes in this fork, by agent image version, newest first. For what the fork ad
 
 ## Unreleased
 
-### Fixed
-- **MQTT relay, Entity mode: says AVAILABLE again on connect.**
-  - **Before:** only the Document server's probe handler published the agent's AVAILABLE. So in
-    Entity mode the retained `<prefix>/Agent/<agentUuid>/Available` held the UNAVAILABLE from the
-    last disconnect (Last Will or clean stop) for as long as the agent then ran.
-  - **Now:** after connecting, and after relaying the backlog, devices, current values and assets,
-    it publishes AVAILABLE (retained).
+Nothing yet.
 
 ## 1.4.2 (13 Nov 2026)
 
-Built from `a84d68d1` on `update/upstream-2026-11`: 1.4.1 plus a clean stop. Reports
-`7.2.0-prerelease`.
+Built from `8416a157` on `update/upstream-2026-11`: 1.4.1 plus a clean stop, and AVAILABLE
+on connect in Entity mode. Reports `7.2.0-prerelease`.
 
 ### Fixed
 - **Stopping the agent now marks everything UNAVAILABLE and gets that out.** This applies to every
@@ -47,15 +41,27 @@ Built from `a84d68d1` on `update/upstream-2026-11`: 1.4.1 plus a clean stop. Rep
     queued was dropped.
   - **Now:** it sends what the queue holds first, including the batch in flight (up to 5 s, while
     connected), then publishes the agent's UNAVAILABLE and disconnects as before.
+- **MQTT relay, Entity mode: says AVAILABLE again on connect.**
+  - **Before:** only the Document server's probe handler published the agent's AVAILABLE. So in
+    Entity mode the retained `<prefix>/Agent/<agentUuid>/Available` held the UNAVAILABLE from the
+    last disconnect (Last Will or clean stop) for as long as the agent then ran.
+  - **Now:** after connecting, and after relaying the backlog, devices, current values and assets,
+    it publishes AVAILABLE (retained).
 
 ### Tests
 - `ModuleStopOrderTests` (Common): which module types count as outputs. Common (4,306) and
   MqttRelay (73) suites pass; the agent also compiles for net48.
+- Bench (an arm64 build of the same code, fed by the SHDR simulator):
+  - `docker stop` sent UNAVAILABLE for every item of all 9 devices (893 items) and the agent's
+    own UNAVAILABLE within 0.12 s, exiting with code 0 after 0.4 s.
+  - While the agent runs, its retained status is AVAILABLE.
 
 ### Upgrade notes
 - Give the container time to stop cleanly: `stop_grace_period: 30s` in its compose service.
   Docker's default is 10 s, and the relay can take up to 5 s to send and 5 s to disconnect.
 - Expect UNAVAILABLE for every item each time an agent is stopped or restarted.
+- Coming from 1.4.0: 1.4.1's notes apply too. The image runs as the non-root user UID 1654, so
+  host folders mounted for `buffer/`, `logs/` and `state/` must be writable by it.
 
 ## 1.4.1 (9 Nov 2026)
 
