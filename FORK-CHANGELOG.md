@@ -13,6 +13,13 @@ Changes in this fork, by agent image version, newest first. For what the fork ad
 
 ## Unreleased
 
+Nothing yet.
+
+## 1.4.2 (13 Nov 2026)
+
+Built from `a84d68d1` on `update/upstream-2026-11`: 1.4.1 plus a clean stop. Reports
+`7.2.0-prerelease`.
+
 ### Fixed
 - **Stopping the agent now marks everything UNAVAILABLE and gets that out.** This applies to every
   stop: `docker stop` (the image's program calls `StopAgent()` on SIGTERM, since e508f808), Ctrl+C
