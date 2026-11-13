@@ -68,7 +68,7 @@ namespace MTConnect.AgentModule.MqttRelay.Tests
                     // be "Probe" so a Probe/# wildcard subscriber
                     // never matches the availability publish.
                     var expectedSegment =
-                        $"/{AvailabilityTopic.AgentSegment}/{uuid}/{AvailabilityTopic.AvailableSegment}";
+                        $"/{AvailabilityTopic.AgentSegment}/{uuid}/{AvailabilityTopic.AvailabilitySegment}";
 
                     Assert.That(topic, Does.EndWith(expectedSegment),
                         $"Build({prefix}, {uuid}) should end with the relocated availability segment.");

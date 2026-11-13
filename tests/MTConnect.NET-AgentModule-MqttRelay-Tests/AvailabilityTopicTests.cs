@@ -26,7 +26,7 @@ namespace MTConnect.AgentModule.MqttRelay.Tests
     /// (typically on a dedicated agent / status topic).
     ///
     /// These tests pin the corrected shape:
-    ///   {TopicPrefix}/Agent/{AgentUuid}/Available
+    ///   {TopicPrefix}/Agent/{AgentUuid}/Availability
     /// so the Probe wildcard remains pure-JSON for any subscriber.
     /// </summary>
     [TestFixture]
@@ -56,7 +56,7 @@ namespace MTConnect.AgentModule.MqttRelay.Tests
             var topic = AvailabilityTopic.Build(topicPrefix, agentUuid);
 
             // Assert: shape matches the relocated contract.
-            Assert.That(topic, Is.EqualTo("MTConnect/Agent/agent-uuid-1/Available"));
+            Assert.That(topic, Is.EqualTo("MTConnect/Agent/agent-uuid-1/Availability"));
         }
 
         /// <summary>Pins the behaviour expressed by the test name: build preserves multi segment topic prefix.</summary>
@@ -71,7 +71,7 @@ namespace MTConnect.AgentModule.MqttRelay.Tests
             var topic = AvailabilityTopic.Build(topicPrefix, agentUuid);
 
             // Assert
-            Assert.That(topic, Is.EqualTo("MTConnect/Document/Agent/agent-uuid-2/Available"));
+            Assert.That(topic, Is.EqualTo("MTConnect/Document/Agent/agent-uuid-2/Availability"));
             Assert.That(topic, Does.Not.Contain("/Probe/"));
         }
 
@@ -105,9 +105,9 @@ namespace MTConnect.AgentModule.MqttRelay.Tests
 
         /// <summary>Pins the behaviour expressed by the test name: available segment constant pins trailing topic segment.</summary>
         [Test]
-        public void AvailableSegment_constant_pins_trailing_topic_segment()
+        public void AvailabilitySegment_constant_pins_trailing_topic_segment()
         {
-            Assert.That(AvailabilityTopic.AvailableSegment, Is.EqualTo("Available"));
+            Assert.That(AvailabilityTopic.AvailabilitySegment, Is.EqualTo("Availability"));
         }
     }
 }

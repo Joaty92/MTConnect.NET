@@ -6,7 +6,7 @@ namespace MTConnect
     /// <summary>
     /// Builds the MQTT topic on which the MqttRelay agent module
     /// publishes the agent's Availability state (the MQTT Last Will and
-    /// Testament topic plus the on-connect retained Available message).
+    /// Testament topic plus the on-connect retained AVAILABLE message).
     /// </summary>
     internal static class AvailabilityTopic
     {
@@ -21,9 +21,11 @@ namespace MTConnect
 
         /// <summary>
         /// Constant trailing topic segment that names the availability
-        /// publish.
+        /// publish. Fork: "Availability" (upstream: "Available"), so the
+        /// topic reads like MTConnect's own AVAILABILITY item, whose
+        /// values AVAILABLE / UNAVAILABLE it carries.
         /// </summary>
-        public const string AvailableSegment = "Available";
+        public const string AvailabilitySegment = "Availability";
 
         /// <summary>
         /// Builds the full MQTT topic the MqttRelay module uses to
@@ -55,7 +57,7 @@ namespace MTConnect
             // IsNullOrWhiteSpace rejects whitespace-only inputs such as
             // "   ": Trim('/') leaves the whitespace intact and would
             // otherwise produce a malformed topic like "   /Agent/uuid/
-            // Available" with a leading-whitespace segment.
+            // Availability" with a leading-whitespace segment.
             if (string.IsNullOrWhiteSpace(topicPrefix)) return null;
             if (string.IsNullOrWhiteSpace(agentUuid)) return null;
 
@@ -67,7 +69,7 @@ namespace MTConnect
 
             // The agentUuid is a single topic segment so it must not
             // embed a '/'; otherwise the {TopicPrefix}/Agent/{AgentUuid}
-            // /Available shape silently fragments across additional
+            // /Availability shape silently fragments across additional
             // segments.
             if (agentUuid.IndexOf('/') >= 0) return null;
 
@@ -77,7 +79,7 @@ namespace MTConnect
             var canonicalPrefix = topicPrefix.Trim('/');
             if (canonicalPrefix.Length == 0) return null;
 
-            return $"{canonicalPrefix}/{AgentSegment}/{agentUuid}/{AvailableSegment}";
+            return $"{canonicalPrefix}/{AgentSegment}/{agentUuid}/{AvailabilitySegment}";
         }
 
         private static bool ContainsReservedCharacter(string value)

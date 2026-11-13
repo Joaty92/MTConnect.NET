@@ -54,7 +54,7 @@ namespace MTConnect.AgentModule.MqttRelay.Tests
         {
             // Whitespace-only inputs would otherwise survive Trim('/')
             // intact and produce a malformed topic such as
-            // "   /Agent/uuid/Available". IsNullOrWhiteSpace catches
+            // "   /Agent/uuid/Availability". IsNullOrWhiteSpace catches
             // both empty and whitespace-only inputs in a single check.
             Assert.That(
                 AvailabilityTopic.Build(topicPrefix, agentUuid),
@@ -84,7 +84,7 @@ namespace MTConnect.AgentModule.MqttRelay.Tests
             // segment. Strip it so the resulting topic stays canonical.
             Assert.That(
                 AvailabilityTopic.Build("/MTConnect", "agent-1"),
-                Is.EqualTo("MTConnect/Agent/agent-1/Available"));
+                Is.EqualTo("MTConnect/Agent/agent-1/Availability"));
         }
 
         /// <summary>Pins the behaviour expressed by the test name: build strips trailing slash from topic prefix.</summary>
@@ -92,11 +92,11 @@ namespace MTConnect.AgentModule.MqttRelay.Tests
         public void Build_strips_trailing_slash_from_topic_prefix()
         {
             // Optional canonicalisation: a trailing '/' would yield
-            // "MTConnect//Agent/agent-1/Available" with a stray empty
+            // "MTConnect//Agent/agent-1/Availability" with a stray empty
             // segment.
             Assert.That(
                 AvailabilityTopic.Build("MTConnect/", "agent-1"),
-                Is.EqualTo("MTConnect/Agent/agent-1/Available"));
+                Is.EqualTo("MTConnect/Agent/agent-1/Availability"));
         }
     }
 }

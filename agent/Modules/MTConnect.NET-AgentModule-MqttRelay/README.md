@@ -145,7 +145,7 @@ Starting with this release the module emits agent Availability on a
 dedicated, non-overlapping topic:
 
 ```
-{TopicPrefix}/Agent/{AgentUuid}/Available   (raw "AVAILABLE" / "UNAVAILABLE" UTF-8 bytes)
+{TopicPrefix}/Agent/{AgentUuid}/Availability   (raw "AVAILABLE" / "UNAVAILABLE" UTF-8 bytes)
 ```
 
 This matches the cppagent reference implementation
@@ -158,7 +158,10 @@ now pure-JSON for any subscriber.
 
 * Subscribers that relied on the old `{TopicPrefix}/Probe/{AgentUuid}/Available`
   topic to track agent Availability must subscribe to
-  `{TopicPrefix}/Agent/{AgentUuid}/Available` instead.
+  `{TopicPrefix}/Agent/{AgentUuid}/Availability` instead.
+* Fork 1.4.3 renamed the last segment from `Available` to `Availability`, so the topic reads
+  like MTConnect's AVAILABILITY item whose values it carries. Subscribers to
+  `{TopicPrefix}/Agent/{AgentUuid}/Available` must move to `.../Availability`.
 * Any retained-message cleanup tooling pointed at the old topic should be
   updated to clear the new topic on broker rotations.
 

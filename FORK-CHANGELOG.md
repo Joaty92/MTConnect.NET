@@ -13,7 +13,11 @@ Changes in this fork, by agent image version, newest first. For what the fork ad
 
 ## Unreleased
 
-Nothing yet.
+### Changed
+- **The agent's availability topic is now `{TopicPrefix}/Agent/{AgentUuid}/Availability`**, renamed
+  from `.../Available`. It carries AVAILABLE / UNAVAILABLE, the values of MTConnect's AVAILABILITY
+  item, and the old name read like a value. `AvailabilityTopic.AvailableSegment` is now
+  `AvailabilitySegment`. Subscribers to `.../Available` must move to `.../Availability`.
 
 ## 1.4.2 (13 Nov 2026)
 
