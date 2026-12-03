@@ -19,6 +19,7 @@
 		<Configurations>Debug;Release;Package</Configurations>
 		
 		<Description>MTConnect.NET-HTTP implements the HTTP protocol for use with the MTConnect.NET library. Supports MTConnect versions up to 2.7. Supports .NET Framework 4.6.1 up to .NET 10</Description>
+		<IsPackable>true</IsPackable>
 		<PackageReadmeFile>README-Nuget.md</PackageReadmeFile>
 
 		<!-- Optional: Publish the repository URL in the built .nupkg (in the NuSpec <Repository> element) -->
@@ -51,7 +52,7 @@
 		<Reference Include="System.Net.Http" />
 		<Reference Include="System.Web" />
 		<Reference Include="System.Text.Json" />
-		<PackageReference Include="System.Text.Json" Version="8.0.5" />
+		<PackageReference Include="System.Text.Json" />
 	</ItemGroup>
 
 	<!--Conditionally obtain references for the .NET Framework 4.6.2 target-->
@@ -59,7 +60,7 @@
 		<Reference Include="System.Net.Http" />
 		<Reference Include="System.Web" />
 		<Reference Include="System.Text.Json" />
-		<PackageReference Include="System.Text.Json" Version="8.0.5" />
+		<PackageReference Include="System.Text.Json" />
 	</ItemGroup>
 
 	<!--Conditionally obtain references for the .NET Framework 4.7 target-->
@@ -67,7 +68,7 @@
 		<Reference Include="System.Net.Http" />
 		<Reference Include="System.Web" />
 		<Reference Include="System.Text.Json" />
-		<PackageReference Include="System.Text.Json" Version="8.0.5" />
+		<PackageReference Include="System.Text.Json" />
 	</ItemGroup>
 
 	<!--Conditionally obtain references for the .NET Framework 4.7.1 target-->
@@ -75,7 +76,7 @@
 		<Reference Include="System.Net.Http" />
 		<Reference Include="System.Web" />
 		<Reference Include="System.Text.Json" />
-		<PackageReference Include="System.Text.Json" Version="8.0.5" />
+		<PackageReference Include="System.Text.Json" />
 	</ItemGroup>
 
 	<!--Conditionally obtain references for the .NET Framework 4.7.2 target-->
@@ -83,7 +84,7 @@
 		<Reference Include="System.Net.Http" />
 		<Reference Include="System.Web" />
 		<Reference Include="System.Text.Json" />
-		<PackageReference Include="System.Text.Json" Version="8.0.5" />
+		<PackageReference Include="System.Text.Json" />
 	</ItemGroup>
 
 	<!--Conditionally obtain references for the .NET Framework 4.8 target-->
@@ -91,16 +92,16 @@
 		<Reference Include="System.Net.Http" />
 		<Reference Include="System.Web" />
 		<Reference Include="System.Text.Json" />
-		<PackageReference Include="System.Text.Json" Version="8.0.5" />
+		<PackageReference Include="System.Text.Json" />
 	</ItemGroup>
 
 	<!--Conditionally obtain references for the .NET Standard target-->
 	<ItemGroup Condition=" '$(TargetFramework)' == 'netstandard2.0' ">
 		<Reference Include="System.Text.Json" />
-		<PackageReference Include="System.Text.Json" Version="8.0.5" />
+		<PackageReference Include="System.Text.Json" />
 	</ItemGroup>
 	<ItemGroup>
-		<PackageReference Include="Microsoft.SourceLink.GitHub" Version="1.1.1">
+		<PackageReference Include="Microsoft.SourceLink.GitHub">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
@@ -109,10 +110,6 @@
 	<ItemGroup>
 		<None Include="Ceen\Mvc\RestApiHelper.cs" />
 		<None Include="README-Nuget.md">
-			<Pack>True</Pack>
-			<PackagePath>\</PackagePath>
-		</None>
-		<None Include="../../img/package-icon.png">
 			<Pack>True</Pack>
 			<PackagePath>\</PackagePath>
 		</None>

@@ -19,6 +19,7 @@
 		<Configurations>Debug;Release;Package</Configurations>
 
 		<Description>MTConnect.NET-AgentModule-HaasAdapter reads data from Haas CNC machines over Ethernet or RS-232 (Q-commands) for use with the MTConnectAgentApplication class in the MTConnect.NET-Applications-Agents library. Supports MTConnect versions up to 2.7. Supports .NET Framework 4.6.1 up to .NET 10</Description>
+		<IsPackable>true</IsPackable>
 		<PackageReadmeFile>README-Nuget.md</PackageReadmeFile>
 
 		<!-- Optional: Publish the repository URL in the built .nupkg (in the NuSpec <Repository> element) -->
@@ -42,15 +43,11 @@
 
 	<!-- System.IO.Ports is part of .NET Framework (System.dll); other targets need the package -->
 	<ItemGroup Condition="!$(TargetFramework.StartsWith('net4'))">
-		<PackageReference Include="System.IO.Ports" Version="8.0.0" />
+		<PackageReference Include="System.IO.Ports" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<None Include="README-Nuget.md">
-			<Pack>True</Pack>
-			<PackagePath>\</PackagePath>
-		</None>
-		<None Include="../../../img/package-icon.png">
 			<Pack>True</Pack>
 			<PackagePath>\</PackagePath>
 		</None>

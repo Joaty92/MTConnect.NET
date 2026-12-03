@@ -19,6 +19,7 @@
 		<Configurations>Debug;Release;Package</Configurations>
 
 		<Description>MTConnect.NET-AgentModule-WebUI hosts a lightweight browser user interface for the MTConnectAgentApplication class in the MTConnect.NET-Applications-Agents library. It lets a user browse Devices, current and sampled Observations, and Assets, and edit the Agent configuration file. Supports .NET Framework 4.6.1 up to .NET 10</Description>
+		<IsPackable>true</IsPackable>
 		<PackageReadmeFile>README-Nuget.md</PackageReadmeFile>
 
 		<!-- Optional: Publish the repository URL in the built .nupkg (in the NuSpec <Repository> element) -->
@@ -50,6 +51,7 @@
 		<!-- Roboto / Roboto Mono (SIL OFL 1.1, see wwwroot\fonts\LICENSE-*.txt) so the UI works without internet access -->
 		<EmbeddedResource Include="wwwroot\fonts\*.woff2" LogicalName="MTConnect.WebUI.fonts.%(Filename)%(Extension)" />
 		<EmbeddedResource Include="wwwroot\img\*.svg" LogicalName="MTConnect.WebUI.img.%(Filename)%(Extension)" />
+		<EmbeddedResource Include="wwwroot\favicon.ico" LogicalName="MTConnect.WebUI.favicon.ico" />
 		<None Include="wwwroot\fonts\LICENSE-*.txt">
 			<Pack>True</Pack>
 			<PackagePath>\licenses\</PackagePath>
@@ -58,10 +60,6 @@
 
 	<ItemGroup>
 		<None Include="README-Nuget.md">
-			<Pack>True</Pack>
-			<PackagePath>\</PackagePath>
-		</None>
-		<None Include="../../../img/package-icon.png">
 			<Pack>True</Pack>
 			<PackagePath>\</PackagePath>
 		</None>

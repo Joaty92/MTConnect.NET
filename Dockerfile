@@ -1,15 +1,15 @@
-# SDK 10 is required even though the published output targets net8.0: the
-# libraries multi-target up to net10.0 in Release, and the SDK evaluates every
-# referenced project's full TargetFrameworks list during restore regardless of
-# the -f passed to publish. SDK 9 fails with NETSDK1045 on the net10.0 entries.
+# Runs on .NET 10: .NET 8 went out of support on 10 November 2026, and upstream's
+# images moved to .NET 10 then. The embedded agent's project targets net10.0 (a
+# fork edit: restore ignores -f, so the project file has to name it). The
+# libraries multi-target up to net10.0, and restoring them needs SDK 10.
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY . .
 RUN dotnet publish examples/MTConnect.NET-Agent-Embedded/MTConnect.NET-Agent-Embedded.csproj \
-    -c Release -f net8.0 -r linux-x64 --self-contained false \
+    -c Release -f net10.0 -r linux-x64 --self-contained false \
     -o /app/publish
 
-FROM mcr.microsoft.com/dotnet/runtime:8.0-alpine AS runtime
+FROM mcr.microsoft.com/dotnet/runtime:10.0-alpine AS runtime
 # apk upgrade: take Alpine's latest security fixes (e.g. zlib, musl) at build time instead of
 # waiting for Microsoft to refresh the base image. Stays within the base image's Alpine release.
 RUN apk upgrade --no-cache && apk add --no-cache icu-libs
@@ -22,9 +22,10 @@ COPY --from=build /app/publish .
 #   sudo chown -R 1654:1654 logs state).
 RUN mkdir -p /app/buffer /app/logs /app/state \
     && chown $APP_UID:$APP_UID /app /app/buffer /app/logs /app/state
-# Upstream's health check: requests /probe from the http-server module (port 5000 unless
+# Health check: requests /probe from the http-server module (port 5000 unless
 # MTCONNECT_HEALTHCHECK_PORT is set), so "docker ps" shows unhealthy if the agent stops answering.
-COPY --from=build --chmod=755 /src/build/MTConnect.NET.Builder/Parts/agent/docker/docker-healthcheck.sh /usr/local/bin/
+# The script came from upstream's release builder, which upstream has since removed.
+COPY --from=build --chmod=755 /src/deploy/docker-healthcheck.sh /usr/local/bin/
 USER $APP_UID
 EXPOSE 5000
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 CMD ["/usr/local/bin/docker-healthcheck.sh"]

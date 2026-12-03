@@ -13,7 +13,51 @@ Changes in this fork, by agent image version, newest first. For what the fork ad
 
 ## Unreleased
 
-Nothing yet.
+On `update/upstream-2026-12`. Upstream master merged as of 26 Nov 2026 (`39380ba0`, which includes
+the `v7.2.0` tag): 39 upstream commits since the 28 Oct merge. Still reports `7.2.0-prerelease`.
+
+### Changed
+- **The image runs on .NET 10** (`runtime:10.0-alpine`). .NET 8 went out of support on 10 Nov
+  2026, and upstream's own images moved to .NET 10. The embedded agent's project now targets
+  `net10.0`, because restore ignores `-f`.
+- **Fork module references** in the Applications-Agents project now apply to .NET 6 and later. They
+  listed net6.0 to net9.0, so a .NET 10 build would have left out the Sparkplug B, OPC UA and Haas
+  Ethernet modules without any error.
+- **Central package versions:** the OPC UA and Sparkplug B libraries and the Sparkplug B tests no
+  longer set their own versions. The fork-only packages (OPC UA, protobuf-net, SparkplugNet) are in
+  a marked block in `Directory.Packages.props`, at the versions they had. MQTTnet was already
+  4.3.7.1207 on both sides. The Sparkplug B tests now get their test packages from
+  `tests/Directory.Build.props`, at upstream's newer versions.
+- **Health-check script** is now the fork's own `deploy/docker-healthcheck.sh`. Upstream removed its
+  release builder, where the Dockerfile used to copy it from. The check is unchanged.
+- **Docs:** upstream moved its documentation to trakhound.com and deleted the `docs/` site, so the
+  fork's sections in `docs/configure/module-config.md` and `docs/README.md` went with it. Each fork
+  module's ReadMe covers the same settings. FORK.md updated to match, including the sync steps.
+
+### From upstream
+- NLog's default configs write to a `logs/` folder on Linux (they used Windows `logs\` paths). The
+  starter kit's NLog.config already used `/app/logs/`, so deployed agents are unaffected.
+- Built-in modules, the Python processor and the formatters are registered at startup as well as
+  found by the DLL scan, which still runs, so the fork's modules load as before.
+- Package versions are managed centrally (`Directory.Packages.props`).
+- Web UI: restyled, agent name in the tab title, favicon.
+- Fixes in parts the fork does not use: the adapter MQTT module's empty payloads,
+  `Device.RemoveDataItem` for DataItems on the Device, packaged default configs.
+
+### Kept
+- **The fork's `mqtt-relay` TLS code**, over upstream's fix in `6179da3a`. Upstream now honours
+  `useTls` on its own and no longer lets credentials replace the TLS options, but a `tls:` block
+  with only a CA (no client certificate) is still ignored there: plaintext without `useTls`, or the
+  system trust store instead of the pinned CA with it.
+
+### Tests
+- Built with the .NET 10 SDK; test suites run on the .NET 10 runtime (roll-forward). All pass:
+  MqttRelay (73), SparkplugB (60), SHDR (74), XML (148), Common (4,315).
+- The agent publishes for `net10.0` with all 13 modules, including the three fork modules; the
+  Applications-Agents library still builds for all its older targets.
+- Smoke run of the published agent: `/probe` answers 200; the MQTT and Sparkplug B relays load and
+  retry an absent broker; SIGTERM gives exit code 0; log files land in `logs/`.
+- Not yet done: the Docker image itself (no version assigned yet) and a run against a real broker.
 
 ## 1.4.3 (13 Nov 2026)
 

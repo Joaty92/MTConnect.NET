@@ -18,8 +18,8 @@
          previously pulled in transitively by SparkplugNet, which this library no longer
          uses: the Sparkplug session, topics, sequence numbers and payload encoding are all
          owned here now. -->
-    <PackageReference Include="protobuf-net" Version="3.2.30" />
-    <PackageReference Include="MQTTnet" Version="4.3.7.1207" />
+    <PackageReference Include="protobuf-net" />
+    <PackageReference Include="MQTTnet" />
   </ItemGroup>
 
   <ItemGroup>

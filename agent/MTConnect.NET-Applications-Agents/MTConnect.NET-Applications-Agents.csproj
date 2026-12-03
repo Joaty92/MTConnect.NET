@@ -18,6 +18,7 @@
 		<RootNamespace>MTConnect</RootNamespace>
 		<Configurations>Debug;Release;Package</Configurations>
 
+		<IsPackable>true</IsPackable>
 		<Description>MTConnect.NET-Applications-Agents contains classes to fully implement an MTConnect Agent application. Supports MTConnect versions up to 2.7. Supports .NET Framework 4.6.1 up to .NET 10</Description>
 
 		<!-- Optional: Publish the repository URL in the built .nupkg (in the NuSpec <Repository> element) -->
@@ -36,11 +37,11 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="NLog" Version="5.2.7" />
+		<PackageReference Include="NLog" />
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.SourceLink.GitHub" Version="1.1.1">
+		<PackageReference Include="Microsoft.SourceLink.GitHub">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
@@ -61,25 +62,35 @@
 		<ProjectReference Include="..\Modules\MTConnect.NET-AgentModule-MqttRelay\MTConnect.NET-AgentModule-MqttRelay.csproj" />
 		<ProjectReference Include="..\Modules\MTConnect.NET-AgentModule-ShdrAdapter\MTConnect.NET-AgentModule-ShdrAdapter.csproj" />
 		<ProjectReference Include="..\Modules\MTConnect.NET-AgentModule-SparkplugBRelay\MTConnect.NET-AgentModule-SparkplugBRelay.csproj"
-			Condition="'$(TargetFramework)' == 'net6.0' OR '$(TargetFramework)' == 'net7.0' OR '$(TargetFramework)' == 'net8.0' OR '$(TargetFramework)' == 'net9.0'" />
+			Condition="'$(TargetFramework)' != '' AND $([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net6.0'))" />
 		<ProjectReference Include="..\Modules\MTConnect.NET-AgentModule-OpcUaAdapter\MTConnect.NET-AgentModule-OpcUaAdapter.csproj"
-			Condition="'$(TargetFramework)' == 'net6.0' OR '$(TargetFramework)' == 'net7.0' OR '$(TargetFramework)' == 'net8.0' OR '$(TargetFramework)' == 'net9.0'" />
+			Condition="'$(TargetFramework)' != '' AND $([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net6.0'))" />
 		<ProjectReference Include="..\Modules\MTConnect.NET-AgentModule-HaasEthernet\MTConnect.NET-AgentModule-HaasEthernet.csproj"
-			Condition="'$(TargetFramework)' == 'net6.0' OR '$(TargetFramework)' == 'net7.0' OR '$(TargetFramework)' == 'net8.0' OR '$(TargetFramework)' == 'net9.0'" />
+			Condition="'$(TargetFramework)' != '' AND $([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net6.0'))" />
 		<ProjectReference Include="..\Modules\MTConnect.NET-AgentModule-TormachAdapter\MTConnect.NET-AgentModule-TormachAdapter.csproj" />
 		<ProjectReference Include="..\Modules\MTConnect.NET-AgentModule-WebUI\MTConnect.NET-AgentModule-WebUI.csproj" />
 		<ProjectReference Include="..\Processors\MTConnect.NET-AgentProcessor-Python\MTConnect.NET-AgentProcessor-Python.csproj" />
 	</ItemGroup>
 
+	<!--
+	  The default configuration files. MTConnectAgentApplication copies them to
+	  agent.config.yaml / NLog.config on first run when those do not exist, so
+	  they have to reach the output directory of whatever references this
+	  project or its NuGet package.
+	-->
 	<ItemGroup>
-		<Compile Update="Service.cs" />
+		<None Remove="agent.config.default.yaml" />
+		<None Remove="NLog.default.config" />
+		<Content Include="agent.config.default.yaml;NLog.default.config">
+			<Pack>true</Pack>
+			<PackagePath>contentFiles/any/any;content</PackagePath>
+			<PackageCopyToOutput>true</PackageCopyToOutput>
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
 	</ItemGroup>
 
 	<ItemGroup>
-		<None Include="../../img/package-icon.png">
-			<Pack>True</Pack>
-			<PackagePath>\</PackagePath>
-		</None>
+		<Compile Update="Service.cs" />
 	</ItemGroup>
 
 </Project>
