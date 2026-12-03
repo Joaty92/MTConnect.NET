@@ -28,7 +28,7 @@ Built from `eda29f34` on `update/upstream-2026-11`: 1.4.2 plus the renamed avail
 
 ### Tests
 - MqttRelay suite (73) passes, with the topic tests pinned to `.../Availability`.
-- Bench (an arm64 build of the same code), watching `<prefix>/Agent/<agentUuid>/Availability`:
+- Test bench (the same code), watching `<prefix>/Agent/<agentUuid>/Availability`:
   - `docker stop`: UNAVAILABLE 0.1 s later, exit code 0;
   - start: AVAILABLE 0.8 s after the container starts;
   - `docker kill` (no clean stop): the broker's Last Will, UNAVAILABLE, at once.
@@ -74,7 +74,7 @@ on connect in Entity mode. Reports `7.2.0-prerelease`.
 ### Tests
 - `ModuleStopOrderTests` (Common): which module types count as outputs. Common (4,306) and
   MqttRelay (73) suites pass; the agent also compiles for net48.
-- Bench (an arm64 build of the same code, fed by the SHDR simulator):
+- Test bench (the same code, fed by the SHDR simulator):
   - `docker stop` sent UNAVAILABLE for every item of all 9 devices (893 items) and the agent's
     own UNAVAILABLE within 0.12 s, exiting with code 0 after 0.4 s.
   - While the agent runs, its retained status is AVAILABLE.
