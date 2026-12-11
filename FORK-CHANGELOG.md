@@ -28,6 +28,10 @@ Built from `5b4fd645` on `update/upstream-2026-12`: 1.4.3 plus upstream master a
   System.Text.Json denial-of-service fixes (CVE-2026-128145, CVE-2026-136570), the Linux TLS
   fixes (CVE-2026-133284, CVE-2026-133301) and the ZIP fix (CVE-2026-133285). The agent has no
   ASP.NET Core, and the QUIC and socket fixes are Windows-only.
+- **System.Text.Json 10.0.16** is pinned in the OPC UA library. The OPC UA package (1.5.378.145)
+  depends on 10.0.8, which has the same JSON advisories, and NuGet's audit now stops the build on
+  it. 1.4.3 ships that 10.0.8 copy and loads it in place of .NET 8's own. 1.5.0 carries no copy
+  and uses the runtime's. Remove the pin once the OPC UA package depends on a fixed version.
 - Built with SDK 10.0.405, which carries the NuGet client fix (CVE-2026-136567).
 
 ### Changed

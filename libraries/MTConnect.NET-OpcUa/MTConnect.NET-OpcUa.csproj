@@ -14,6 +14,10 @@
 
   <ItemGroup>
     <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua" />
+    <!-- OPC UA 1.5.378.145 depends on System.Text.Json 10.0.8, which has the December 2026 JSON
+         denial-of-service advisories (CVE-2026-128145, GHSA-mr7c-36pq-2g89). 10.0.16 fixes them.
+         Remove this when the OPC UA package itself depends on a fixed version. -->
+    <PackageReference Include="System.Text.Json" VersionOverride="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>
