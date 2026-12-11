@@ -17,7 +17,7 @@ Nothing yet.
 
 ## 1.5.0 (11 Dec 2026)
 
-Built from `5b4fd645` on `update/upstream-2026-12`: 1.4.3 plus upstream master as of 26 Nov 2026
+Built from `2139da2b` on `update/upstream-2026-12`: 1.4.3 plus upstream master as of 26 Nov 2026
 (`39380ba0`, which includes the `v7.2.0` tag), 39 upstream commits since the 28 Oct merge. Runs on
 .NET 10.0.16. Still reports `7.2.0-prerelease`.
 
