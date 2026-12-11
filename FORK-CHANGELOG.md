@@ -13,8 +13,22 @@ Changes in this fork, by agent image version, newest first. For what the fork ad
 
 ## Unreleased
 
-On `update/upstream-2026-12`. Upstream master merged as of 26 Nov 2026 (`39380ba0`, which includes
-the `v7.2.0` tag): 39 upstream commits since the 28 Oct merge. Still reports `7.2.0-prerelease`.
+Nothing yet.
+
+## 1.5.0 (11 Dec 2026)
+
+Built from `5b4fd645` on `update/upstream-2026-12`: 1.4.3 plus upstream master as of 26 Nov 2026
+(`39380ba0`, which includes the `v7.2.0` tag), 39 upstream commits since the 28 Oct merge. Runs on
+.NET 10.0.16. Still reports `7.2.0-prerelease`.
+
+### Security
+- **.NET 10.0.16**, Microsoft's security release of 8 Dec 2026. 1.4.3 runs .NET 8.0.33, and .NET 8
+  gets no more fixes: it went out of support on 10 Nov 2026, and its final patch (8.0.34) was not
+  in 1.4.3 either. Of the December fixes, those that can reach this agent are the JSON/CBOR and
+  System.Text.Json denial-of-service fixes (CVE-2026-128145, CVE-2026-136570), the Linux TLS
+  fixes (CVE-2026-133284, CVE-2026-133301) and the ZIP fix (CVE-2026-133285). The agent has no
+  ASP.NET Core, and the QUIC and socket fixes are Windows-only.
+- Built with SDK 10.0.405, which carries the NuGet client fix (CVE-2026-136567).
 
 ### Changed
 - **The image runs on .NET 10** (`runtime:10.0-alpine`). .NET 8 went out of support on 10 Nov
