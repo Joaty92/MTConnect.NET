@@ -69,13 +69,21 @@ Built from `2139da2b` on `update/upstream-2026-12`: 1.4.3 plus upstream master a
   system trust store instead of the pinned CA with it.
 
 ### Tests
-- Built with the .NET 10 SDK; test suites run on the .NET 10 runtime (roll-forward). All pass:
-  MqttRelay (73), SparkplugB (60), SHDR (74), XML (148), Common (4,315).
+- Built with the .NET 10 SDK; test suites run on the .NET 10 runtime (roll-forward), on `5b4fd645`
+  (the later System.Text.Json pin touches only the OPC UA library). All pass: MqttRelay (73),
+  SparkplugB (60), SHDR (74), XML (148), Common (4,315).
 - The agent publishes for `net10.0` with all 13 modules, including the three fork modules; the
   Applications-Agents library still builds for all its older targets.
 - Smoke run of the published agent: `/probe` answers 200; the MQTT and Sparkplug B relays load and
   retry an absent broker; SIGTERM gives exit code 0; log files land in `logs/`.
-- Not yet done: the Docker image itself (no version assigned yet) and a run against a real broker.
+- The amd64 image, against a Mosquitto 2.0.20 broker on an isolated test network, with the
+  production relay settings (Entity, JSON, durable relay) and the Sparkplug B relay:
+  - healthy 6 s after start; runs as UID 1654; `dotnet --list-runtimes` shows 10.0.16 only;
+  - AVAILABLE 4.5 s after start, retained; entity observations and Sparkplug NBIRTH, DBIRTH and
+    DDATA flow;
+  - `docker stop`: UNAVAILABLE 0.10 s and NDEATH 0.07 s later, exit code 0 after 0.23 s;
+  - start again: AVAILABLE 3.5 s later, a new NBIRTH, and the durable relay resends what it missed;
+  - `docker kill` (no clean stop): the broker's Last Will UNAVAILABLE and NDEATH at once.
 
 ## 1.4.3 (13 Nov 2026)
 
