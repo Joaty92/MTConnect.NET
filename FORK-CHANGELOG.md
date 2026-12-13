@@ -13,7 +13,12 @@ Changes in this fork, by agent image version, newest first. For what the fork ad
 
 ## Unreleased
 
-Nothing yet.
+### Security
+- **The image runs on Alpine 3.25** (`runtime:10.0-alpine3.25`). Docker Scout found two high
+  vulnerabilities in 1.5.0's Alpine 3.24 base: busybox CVE-2026-140044 (fixed in 1.38.0-r9) and
+  musl CVE-2026-107891 (fixed in 1.2.6-r6). Alpine 3.24's repo has neither fix, so `apk upgrade`
+  could not pick them up; Microsoft's Alpine 3.25 image has busybox 1.38.0-r9 and musl 1.2.6-r7.
+  The floating `10.0-alpine` tag was still Alpine 3.24, so the Dockerfile names 3.25.
 
 ## 1.5.0 (11 Dec 2026)
 

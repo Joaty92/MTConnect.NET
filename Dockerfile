@@ -9,7 +9,10 @@ RUN dotnet publish examples/MTConnect.NET-Agent-Embedded/MTConnect.NET-Agent-Emb
     -c Release -f net10.0 -r linux-x64 --self-contained false \
     -o /app/publish
 
-FROM mcr.microsoft.com/dotnet/runtime:10.0-alpine AS runtime
+# Alpine 3.25, named explicitly: in Dec 2026 the floating 10.0-alpine tag was still Alpine 3.24,
+# whose repo lacks the busybox (CVE-2026-140044) and musl (CVE-2026-107891) fixes. Move to the
+# next alpineX.Y tag when Microsoft publishes it.
+FROM mcr.microsoft.com/dotnet/runtime:10.0-alpine3.25 AS runtime
 # apk upgrade: take Alpine's latest security fixes (e.g. zlib, musl) at build time instead of
 # waiting for Microsoft to refresh the base image. Stays within the base image's Alpine release.
 RUN apk upgrade --no-cache && apk add --no-cache icu-libs
