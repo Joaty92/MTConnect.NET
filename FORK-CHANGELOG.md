@@ -26,6 +26,16 @@ Built from `c990af6d` on `update/upstream-2026-12`: 1.5.0 on an Alpine 3.25 base
   musl CVE-2026-107891 (fixed in 1.2.6-r6). Alpine 3.24's repo has neither fix, so `apk upgrade`
   could not pick them up; Microsoft's Alpine 3.25 image has busybox 1.38.0-r9 and musl 1.2.6-r7.
   The floating `10.0-alpine` tag was still Alpine 3.24, so the Dockerfile names 3.25.
+- ICU is unchanged apart from its patch release: the same English-only data package
+  (`icu-data-en`) as 1.5.0, 78.1 → 78.3.
+
+### Tests
+- Docker Scout: 0 vulnerabilities at any severity (1.5.0: 2 high). Trivy: 0 vulnerabilities and 0
+  secrets.
+- The same broker test as 1.5.0, with the same results: healthy 5.5 s after start, UID 1654;
+  AVAILABLE 4.4 s after start, retained; entity observations and Sparkplug B traffic flow;
+  `docker stop` gives UNAVAILABLE 0.09 s and NDEATH 0.05 s later, exit code 0; a restart gives
+  AVAILABLE and a new NBIRTH; `docker kill` gives the Last Will UNAVAILABLE and NDEATH at once.
 
 ## 1.5.0 (11 Dec 2026)
 
