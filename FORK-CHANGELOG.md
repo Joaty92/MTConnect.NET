@@ -13,6 +13,13 @@ Changes in this fork, by agent image version, newest first. For what the fork ad
 
 ## Unreleased
 
+Nothing yet.
+
+## 1.5.1 (13 Dec 2026)
+
+Built from `c990af6d` on `update/upstream-2026-12`: 1.5.0 on an Alpine 3.25 base. Runs on .NET
+10.0.16. Still reports `7.2.0-prerelease`.
+
 ### Security
 - **The image runs on Alpine 3.25** (`runtime:10.0-alpine3.25`). Docker Scout found two high
   vulnerabilities in 1.5.0's Alpine 3.24 base: busybox CVE-2026-140044 (fixed in 1.38.0-r9) and
@@ -22,7 +29,7 @@ Changes in this fork, by agent image version, newest first. For what the fork ad
 
 ## 1.5.0 (11 Dec 2026)
 
-Built from `2139da2b` on `update/upstream-2026-12`: 1.4.3 plus upstream master as of 26 Nov 2026
+Built from `2139da2b` on `update/upstream-2026-12`. Never deployed: 1.5.1 replaces it. 1.4.3 plus upstream master as of 26 Nov 2026
 (`39380ba0`, which includes the `v7.2.0` tag), 39 upstream commits since the 28 Oct merge. Runs on
 .NET 10.0.16. Still reports `7.2.0-prerelease`.
 
