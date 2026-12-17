@@ -39,21 +39,20 @@ Built from `c990af6d` on `update/upstream-2026-12`: 1.5.0 on an Alpine 3.25 base
 
 ## 1.5.0 (11 Dec 2026)
 
-Built from `2139da2b` on `update/upstream-2026-12`. Never deployed: 1.5.1 replaces it. 1.4.3 plus upstream master as of 26 Nov 2026
+Built from `2139da2b` on `update/upstream-2026-12`. Superseded by 1.5.1. 1.4.3 plus upstream master as of 26 Nov 2026
 (`39380ba0`, which includes the `v7.2.0` tag), 39 upstream commits since the 28 Oct merge. Runs on
 .NET 10.0.16. Still reports `7.2.0-prerelease`.
 
 ### Security
-- **.NET 10.0.16**, Microsoft's security release of 8 Dec 2026. 1.4.3 runs .NET 8.0.33, and .NET 8
-  gets no more fixes: it went out of support on 10 Nov 2026, and its final patch (8.0.34) was not
-  in 1.4.3 either. Of the December fixes, those that can reach this agent are the JSON/CBOR and
-  System.Text.Json denial-of-service fixes (CVE-2026-128145, CVE-2026-136570), the Linux TLS
-  fixes (CVE-2026-133284, CVE-2026-133301) and the ZIP fix (CVE-2026-133285). The agent has no
-  ASP.NET Core, and the QUIC and socket fixes are Windows-only.
+- **.NET 10.0.16**, Microsoft's security release of 8 Dec 2026, in place of .NET 8, which went out
+  of support on 10 Nov 2026 and gets no more fixes. Of the December fixes, those that can reach this
+  agent are the JSON/CBOR and System.Text.Json denial-of-service fixes (CVE-2026-128145,
+  CVE-2026-136570), the Linux TLS fixes (CVE-2026-133284, CVE-2026-133301) and the ZIP fix
+  (CVE-2026-133285). The agent has no ASP.NET Core, and the QUIC and socket fixes are Windows-only.
 - **System.Text.Json 10.0.16** is pinned in the OPC UA library. The OPC UA package (1.5.378.145)
   depends on 10.0.8, which has the same JSON advisories, and NuGet's audit now stops the build on
-  it. 1.4.3 ships that 10.0.8 copy and loads it in place of .NET 8's own. 1.5.0 carries no copy
-  and uses the runtime's. Remove the pin once the OPC UA package depends on a fixed version.
+  it. 1.5.0 carries no copy of its own and uses the runtime's. Remove the pin once the OPC UA
+  package depends on a fixed version.
 - Built with SDK 10.0.405, which carries the NuGet client fix (CVE-2026-136567).
 
 ### Changed
@@ -76,7 +75,8 @@ Built from `2139da2b` on `update/upstream-2026-12`. Never deployed: 1.5.1 replac
 
 ### From upstream
 - NLog's default configs write to a `logs/` folder on Linux (they used Windows `logs\` paths). The
-  starter kit's NLog.config already used `/app/logs/`, so deployed agents are unaffected.
+  starter kit's NLog.config already used `/app/logs/`, so agents set up from the starter kit are
+  unaffected.
 - Built-in modules, the Python processor and the formatters are registered at startup as well as
   found by the DLL scan, which still runs, so the fork's modules load as before.
 - Package versions are managed centrally (`Directory.Packages.props`).
@@ -99,7 +99,7 @@ Built from `2139da2b` on `update/upstream-2026-12`. Never deployed: 1.5.1 replac
 - Smoke run of the published agent: `/probe` answers 200; the MQTT and Sparkplug B relays load and
   retry an absent broker; SIGTERM gives exit code 0; log files land in `logs/`.
 - The amd64 image, against a Mosquitto 2.0.20 broker on an isolated test network, with the
-  production relay settings (Entity, JSON, durable relay) and the Sparkplug B relay:
+  relay settings Entity, JSON and durable relay, and the Sparkplug B relay:
   - healthy 6 s after start; runs as UID 1654; `dotnet --list-runtimes` shows 10.0.16 only;
   - AVAILABLE 4.5 s after start, retained; entity observations and Sparkplug NBIRTH, DBIRTH and
     DDATA flow;
@@ -110,7 +110,7 @@ Built from `2139da2b` on `update/upstream-2026-12`. Never deployed: 1.5.1 replac
 ## 1.4.3 (13 Nov 2026)
 
 Built from `eda29f34` on `update/upstream-2026-11`: 1.4.2 plus the renamed availability topic.
-1.4.2 was never deployed. Reports `7.2.0-prerelease`.
+1.4.2 was superseded the same day. Reports `7.2.0-prerelease`.
 
 ### Changed
 - **The agent's availability topic is now `{TopicPrefix}/Agent/{AgentUuid}/Availability`**, renamed
@@ -132,7 +132,7 @@ Built from `eda29f34` on `update/upstream-2026-11`: 1.4.2 plus the renamed avail
 
 ## 1.4.2 (13 Nov 2026)
 
-Never deployed: superseded by 1.4.3 the same day. Built from `8416a157` on `update/upstream-2026-11`: 1.4.1 plus a clean stop, and AVAILABLE
+Superseded by 1.4.3 the same day. Built from `8416a157` on `update/upstream-2026-11`: 1.4.1 plus a clean stop, and AVAILABLE
 on connect in Entity mode. Reports `7.2.0-prerelease`.
 
 ### Fixed
@@ -213,7 +213,7 @@ Built from `78c641b0`: `fork/main` plus TrakHound master as of 28 Oct 2026. Repo
   topic cache.
 
 ### Checked
-- Probe output lists the same data item ids as 1.2.0 for the production device files.
+- Probe output lists the same data item ids as 1.2.0 for the same device files.
 
 ### Known behaviour
 - **Reconnects re-send everything:** `mqtt-relay` (Entity mode, durable relay) re-sends every
