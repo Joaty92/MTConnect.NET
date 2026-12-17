@@ -31,6 +31,34 @@ name. Runs on .NET 10.0.16 and Alpine 3.25.1. Still reports `7.2.0-prerelease`.
   design). The payload is unchanged and still carries `dataItemId`. The default, `Id`, publishes
   exactly as before.
 
+### Tests
+- MqttRelay suite: 87 pass (73 + 14 new cases for the topic levels). The embedded agent builds with
+  0 warnings; the MQTT library and the relay module build in Release for every target with only the
+  existing NuGet target-support warnings.
+- The image was built from a `git archive` export with LF line endings. A build from a Windows
+  working tree with `core.autocrlf=true` gives the health-check script a CRLF shebang, and the
+  container never turns healthy.
+- Broker test: Mosquitto 2.1.2 on an isolated test network, two Devices fed by SHDR, Entity / JSON,
+  `observationTopicKey: Name`:
+  - healthy 5.9 s after start; runs as UID 1654; logs that topics use DataItem names;
+  - named DataItems publish under their names, and `<prefix>/Devices/+/Observations/avail` gets
+    both Devices although their Ids differ; payloads still carry `dataItemId`;
+  - a DataItem without a name keeps its Id; two DataItems with the same name on different paths
+    of one Device both keep their Ids, with one warning at startup; the Agent's own clashes log at Debug;
+  - SHDR keys still match by name and by Id;
+  - `docker stop`: UNAVAILABLE, exit code 0 after 0.8 s; start again: healthy after about 5 s, and
+    AVAILABLE when the adapter reconnects;
+  - without the key: every topic under its Id, as in 1.5.1, and no new log lines.
+- Not exercised: the Sparkplug B relay (unchanged since 1.5.1).
+
+### Upgrade notes
+- Nothing changes until `observationTopicKey: Name` is set in the `mqtt-relay` module (Entity
+  topics only).
+- Once it is set, every named DataItem moves to a new topic. Subscribers and broker rules that
+  match the last topic level must move with it.
+- Retained messages on the old Id topics stay on the broker until they are cleared, so a
+  subscriber to `Observations/#` sees both sets until then.
+
 ## 1.5.1 (13 Dec 2026)
 
 Built from `c990af6d` on `update/upstream-2026-12`: 1.5.0 on an Alpine 3.25 base. Runs on .NET
