@@ -129,6 +129,17 @@ namespace MTConnect
                 case MqttTopicStructure.Entity:
 
                     _entityServer = new MTConnectMqttEntityServer(_configuration.TopicPrefix, _configuration.DocumentFormat, _configuration.Qos);
+                    if (_configuration.ObservationTopicKey == MqttObservationTopicKey.Name)
+                    {
+                        // Fork addition: publish observations under DataItem names (see DataItemTopicLevels)
+                        var topicLevels = new DataItemTopicLevels(deviceUuid => Agent.GetDevice(deviceUuid));
+                        // The Agent's own Device repeats names by design (one set of adapter items per
+                        // adapter) and cannot be edited, so its clashes are logged at Debug.
+                        topicLevels.Warning += (device, message) => Log(
+                            device?.Type == MTConnect.Devices.Agent.TypeId ? MTConnectLogLevel.Debug : MTConnectLogLevel.Warning,
+                            $"MQTT Relay : {message}");
+                        _entityServer.ObservationTopicLevel = topicLevels.GetLevel;
+                    }
                     Agent.DeviceAdded += AgentDeviceAdded;
                     Agent.ObservationAdded += AgentObservationAdded;
                     Agent.AssetAdded += AgentAssetAdded;
@@ -151,6 +162,13 @@ namespace MTConnect
         protected override void OnStartAfterLoad(bool initializeDataItems)
         {
             _stop = new CancellationTokenSource();
+
+            // Fork addition: say so when observation topics use DataItem names. A misspelled key is
+            // silently ignored by the configuration loader, so this line is how to tell it took effect.
+            if (_entityServer != null && _configuration.ObservationTopicKey == MqttObservationTopicKey.Name)
+            {
+                Log(MTConnectLogLevel.Information, "MQTT Relay : observation topics use DataItem names (observationTopicKey: Name); DataItems without a usable unique name keep their Id");
+            }
 
             // Seed the in-memory persister from disk so the first
             // RelayBufferedObservations diagnostic uses the durable

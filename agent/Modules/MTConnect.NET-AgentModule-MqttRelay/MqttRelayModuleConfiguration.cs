@@ -79,6 +79,13 @@ namespace MTConnect.Configurations
         public MqttTopicStructure TopicStructure { get; set; }
 
         /// <summary>
+        /// Fork addition. With the Entity topic structure, what the last level of each observation
+        /// topic is: the DataItem <c>Id</c> (the default, as upstream), or its <c>Name</c> when it
+        /// has one that no other DataItem of the same Device shares. Ignored for Document.
+        /// </summary>
+        public MqttObservationTopicKey ObservationTopicKey { get; set; } = MqttObservationTopicKey.Id;
+
+        /// <summary>
         /// The Document Format ID to use to format the payload
         /// </summary>
         public string DocumentFormat { get; set; }

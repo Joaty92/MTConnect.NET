@@ -41,6 +41,7 @@ modules:
 #     documentFormat: JSON
 #     topicPrefix: MTConnect/Entity
 #     topicStructure: Entity
+#     # observationTopicKey: Name    # last topic level = DataItem name, not Id (unique names only; see the mqtt-relay README)
 #     # --- Broker username/password (optional; plaintext on the wire unless tls is enabled) ---
 #     # username: mtconnect
 #     # password: hunter2

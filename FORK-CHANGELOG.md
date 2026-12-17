@@ -13,7 +13,16 @@ Changes in this fork, by agent image version, newest first. For what the fork ad
 
 ## Unreleased
 
-Nothing yet.
+### Added
+- **`mqtt-relay` can publish observations under DataItem names: `observationTopicKey: Name`.**
+  With `topicStructure: Entity`, the last topic level becomes the DataItem's `name` instead of its
+  Id, so `<prefix>/Devices/+/Observations/avail` selects the same signal on every machine. A
+  DataItem keeps its Id when it has no name, when its name cannot be a topic level (`/`, `+`,
+  `#`), or when its name would give it the same topic as another DataItem of the same Device. In
+  that last case every DataItem involved keeps its Id, and the relay logs one warning per clash
+  for each Device model (at Debug for the Agent's own Device, whose adapter items repeat names by
+  design). The payload is unchanged and still carries `dataItemId`. The default, `Id`, publishes
+  exactly as before.
 
 ## 1.5.1 (13 Dec 2026)
 

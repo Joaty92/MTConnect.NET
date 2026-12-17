@@ -53,6 +53,8 @@ modules:
  
 * `topicStructure` - (Document or Entity) Sets how MQTT topics and messages are structured. Default is `Document`
 
+* `observationTopicKey` - (Id or Name) *Fork addition.* With `topicStructure: Entity`, what the last level of each observation topic is. `Id` publishes under the DataItem Id, as upstream does. `Name` publishes under the DataItem's `name` when it has one that no other DataItem of the same Device shares, and under the Id otherwise. Ignored for `Document`. Default is `Id`. See [Observation topics by DataItem name](#observation-topics-by-dataitem-name)
+
 * `currentInterval` - Sets the Interval (in milliseconds) to send Current messages at. Default is `5000`
 
 * `sampleInterval` - Sets the Interval (in milliseconds) to send Sample messages at. Default is `500`
@@ -140,6 +142,38 @@ When `topicStructure` is `Document`, the following topics are published. Probe, 
 [TOPIC_PREFIX]/Asset/[DEVICE_UUID]/[ASSET_ID]
 [TOPIC_PREFIX]/Agent/[AGENT_UUID]/Available
 ```
+
+### Observation topics by DataItem name
+
+*Fork addition.* With `topicStructure: Entity`, each observation is published to
+`[TOPIC_PREFIX]/Devices/[DEVICE_UUID]/Observations/[DATAITEM_ID]`. DataItem Ids must be unique
+across the whole Agent, so Device files usually build the machine into them (`Machine-01_avail`,
+`Machine-02_avail`), and one wildcard subscription cannot pick out the same signal on every
+machine. With `observationTopicKey: Name` the last level is the DataItem's `name` instead, which
+only has to identify the signal within its Device:
+
+```
+Device file:  <Device uuid="Machine-01"> ... <DataItem id="Machine-01_avail" name="avail" .../>
+Id   (default):  [TOPIC_PREFIX]/Devices/Machine-01/Observations/Machine-01_avail
+Name:            [TOPIC_PREFIX]/Devices/Machine-01/Observations/avail
+Subscription for every machine:  [TOPIC_PREFIX]/Devices/+/Observations/avail
+```
+
+- **The payload does not change.** It still carries `dataItemId`, so a consumer that needs the
+  Id reads it from the payload rather than from the topic.
+- **A DataItem keeps its Id as the topic level** when it has no `name`, when its name contains
+  `/`, `+`, `#` or a null character, or when its name would give it the same topic as another
+  DataItem of the same Device: a repeated name, or a name equal to another DataItem's Id. In
+  the last case every DataItem involved keeps its Id, so none depends on load order, and the
+  module logs one warning per clash naming the Device and the DataItems. The levels are worked
+  out again, and any clash reported again, when the Agent loads a changed Device file. Clashes
+  on the Agent's own Device are logged at Debug instead: it repeats names such as `adapterUri`
+  once per adapter by design, and it is not a Device file anyone can edit.
+- **Switching an existing relay to `Name` moves its topics.** The broker keeps the retained
+  messages on the old Id topics until they are cleared, and subscribers that take the DataItem
+  Id from the topic must read it from the payload instead.
+- At start-up the module logs `observation topics use DataItem names` when the setting is in
+  effect; an unrecognised key is ignored silently, so that line confirms it.
 
 ## Migration: Availability Topic Moved Out of `Probe/#`
 

@@ -35,6 +35,8 @@ modules:
  
 * `topicStructure` - (Document or Entity) Sets how MQTT topics and messages are structured. Default is `Document`
 
+* `observationTopicKey` - (Id or Name) *Fork addition.* With `topicStructure: Entity`, what the last level of each observation topic is. `Id` publishes under the DataItem Id, as upstream does. `Name` publishes under the DataItem's `name` when it has one that no other DataItem of the same Device shares, and under the Id otherwise, logging a warning for each clash. The payload still carries `dataItemId`. Ignored for `Document`. Default is `Id`
+
 * `currentInterval` - Sets the Interval (in milliseconds) to send Current messages at. Default is `5000`
 
 * `sampleInterval` - Sets the Interval (in milliseconds) to send Sample messages at. Default is `500`

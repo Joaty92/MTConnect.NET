@@ -40,6 +40,12 @@ namespace MTConnect.Clients
         /// <summary>The MQTT topic prefix used for every publish (sourced from the configuration).</summary>
         public string TopicPrefix => _configuration.TopicPrefix;
 
+        /// <summary>
+        /// Fork addition. Chooses the last level of an observation topic from the Device UUID and
+        /// DataItem Id. Null (the default), or a null result, publishes under the DataItem Id.
+        /// </summary>
+        public Func<string, string, string> ObservationTopicLevel { get; set; }
+
         /// <summary>Raised after each successful publish with the topic of the message that was sent.</summary>
         public event EventHandler<string> MessageSent;
 
@@ -270,15 +276,16 @@ namespace MTConnect.Clients
             return observation.DataItem?.Device?.Uuid;
         }
 
-        // Observation topics are cached per Device / DataItem instead of being rebuilt for every message
+        // Observation topics are cached per Device / last topic level instead of being rebuilt for every message
         private string GetObservationTopic(string deviceUuid, string dataItemId)
         {
             var deviceTopics = _observationTopics.GetOrAdd(deviceUuid ?? string.Empty, _ => new ConcurrentDictionary<string, string>());
 
-            var key = dataItemId ?? string.Empty;
+            var level = ObservationTopicLevel?.Invoke(deviceUuid, dataItemId) ?? dataItemId;
+            var key = level ?? string.Empty;
             if (!deviceTopics.TryGetValue(key, out var topic))
             {
-                topic = $"{_configuration.TopicPrefix}/Devices/{deviceUuid}/Observations/{dataItemId}";
+                topic = $"{_configuration.TopicPrefix}/Devices/{deviceUuid}/Observations/{level}";
                 deviceTopics.TryAdd(key, topic);
             }
 
