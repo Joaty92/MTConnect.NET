@@ -13,6 +13,13 @@ Changes in this fork, by agent image version, newest first. For what the fork ad
 
 ## Unreleased
 
+Nothing yet.
+
+## 1.5.2 (17 Dec 2026)
+
+Built from `5d4493ab` on `feat/relay-topic-by-name`: 1.5.1 plus observation topics by DataItem
+name. Runs on .NET 10.0.16 and Alpine 3.25.1. Still reports `7.2.0-prerelease`.
+
 ### Added
 - **`mqtt-relay` can publish observations under DataItem names: `observationTopicKey: Name`.**
   With `topicStructure: Entity`, the last topic level becomes the DataItem's `name` instead of its
