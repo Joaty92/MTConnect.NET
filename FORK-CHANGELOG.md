@@ -56,6 +56,10 @@ name. Runs on .NET 10.0.16 and Alpine 3.25.1. Still reports `7.2.0-prerelease`.
   topics only).
 - Once it is set, every named DataItem moves to a new topic. Subscribers and broker rules that
   match the last topic level must move with it.
+- A Condition that returns to normal is published as an empty array (`[]`) with no `dataItemId`
+  in it. A broker rule that records those takes the DataItem from the topic, so with `Name` it
+  gets the name and must map it back to the Id (from the Device model) before the switch, or each
+  clear is stored under a different key from its fault and the fault never reads as cleared.
 - Retained messages on the old Id topics stay on the broker until they are cleared, so a
   subscriber to `Observations/#` sees both sets until then.
 

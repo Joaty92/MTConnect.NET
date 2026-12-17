@@ -160,7 +160,11 @@ Subscription for every machine:  [TOPIC_PREFIX]/Devices/+/Observations/avail
 ```
 
 - **The payload does not change.** It still carries `dataItemId`, so a consumer that needs the
-  Id reads it from the payload rather than from the topic.
+  Id reads it from the payload rather than from the topic. The exception is a Condition that
+  returns to normal: it is published as an empty array (`[]`), which carries no `dataItemId`, so
+  a consumer that records those has only the topic level. With `Name` that level is the name, and
+  the consumer has to map it back to the Id, for example from the Device model published on the
+  Device topic, or the cleared Condition is stored under a different key from its fault.
 - **A DataItem keeps its Id as the topic level** when it has no `name`, when its name contains
   `/`, `+`, `#` or a null character, or when its name would give it the same topic as another
   DataItem of the same Device: a repeated name, or a name equal to another DataItem's Id. In
@@ -171,7 +175,8 @@ Subscription for every machine:  [TOPIC_PREFIX]/Devices/+/Observations/avail
   once per adapter by design, and it is not a Device file anyone can edit.
 - **Switching an existing relay to `Name` moves its topics.** The broker keeps the retained
   messages on the old Id topics until they are cleared, and subscribers that take the DataItem
-  Id from the topic must read it from the payload instead.
+  Id from the topic must read it from the payload instead, or for a cleared Condition map the
+  name back to the Id, before the switch.
 - At start-up the module logs `observation topics use DataItem names` when the setting is in
   effect; an unrecognised key is ignored silently, so that line confirms it.
 
